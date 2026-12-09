@@ -22,8 +22,14 @@ fi
 
 if [[ ${RUNCHECKOUTCODE} == true ]] ; then
     SIMVA_TMON_GIT_REPO_URL=https://github.com/NEON-Young-Norway-Study/t-mon.git
-    # the checked out ref follows the installed version (tag vX.Y.Z)
+    source "${SIMVA_BIN_HOME}/extension-helper.sh"
     SIMVA_TMON_REF="v${SIMVA_TMON_VERSION}"
+    SIMVA_TMON_ALLOW_LATEST_FALLBACK=true
+    if [[ "${SIMVA_ENVIRONMENT}" == "development" && -n "${SIMVA_TMON_GIT_REF:-}" ]]; then
+        SIMVA_TMON_REF="${SIMVA_TMON_GIT_REF}"
+        SIMVA_TMON_ALLOW_LATEST_FALLBACK=false
+    fi
+    SIMVA_TMON_REF="$(resolve_git_ref t-mon "${SIMVA_TMON_REF}" "${SIMVA_TMON_GIT_REPO_URL}" "${SIMVA_TMON_ALLOW_LATEST_FALLBACK}")"
 
     ###########################################################
     ########################### TMON ##########################

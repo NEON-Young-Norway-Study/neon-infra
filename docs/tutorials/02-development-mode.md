@@ -43,20 +43,36 @@ The new UIs are published on subdomains of the external domain, so repeat the ho
 172.30.0.1  portainer.external.test
 ```
 
-## Step 3 — (optional) Local repositories instead of checked-out copies
+## Step 3 — Choose remote branches or local repositories
 
-In development, the `simva`, `simva-front`, `tmon`, `pumva` and `limesurvey` images are
-checked out and built from their own git references (the `SIMVA_*_VERSION` tags, plus `SIMVA_PUMVA_GIT_REF`, set in
-`etc/simva.d/simva-env.dev.sh`). If your sibling repositories live next to this one, you can
-run against them instead:
+The tracked development example selects remote repository checkouts by default. To run
+`./simva start` against the NEON branches, use these values in the instance env files:
 
 ```bash
-export SIMVA_DEVELOPMENT_LOCAL="true"
+# etc/simva.d/simva-env.sh
+export SIMVA_ENVIRONMENT="development"
+export SIMVA_DEBUG="false"
+
+# etc/simva.d/simva-env.dev.sh
+export SIMVA_DEVELOPMENT_LOCAL="false"
+export SIMVA_API_GIT_REF="sqlite-lrs-yetanalytics-working"
+export SIMVA_FRONT_GIT_REF="sqlite-lrs-yetanalytics-working"
+export SIMVA_PUMVA_GIT_REF="main"
+export SIMVA_PUMVA_FRONT_GIT_REF="main"
+export SIMVA_TMON_GIT_REF="plotly-dash"
 ```
 
-Read in `etc/simva.install.d/simva-env.dev.sh`: it points the builds and volume mounts at
-`../../simva`, `../../simva-front`, `../../js-tracker`, `../../keycloak-extensions` and so
-on, instead of cloning into `data/`. Leave it `false` when you only want stock images.
+The SIMVA, SIMVA Front, PUMVA, PUMVA Front and T-MON hooks resolve these refs against their
+NEON repositories. Explicit branch/tag selections are checked as-is; startup fails if one is
+missing rather than silently switching to a release. If the SIMVA or T-MON ref override is
+unset, its hook uses the existing `SIMVA_*_VERSION` tag. The PUMVA defaults remain `latest`,
+an intentional lookup for the newest release tag. Non-local development requires replacing
+the `CHANGEME1234` secrets in the instance env files (see
+[manage-env-secrets](../how-to/manage-env-secrets.md)).
+
+Set `SIMVA_DEVELOPMENT_LOCAL="true"` only when you want builds and volume mounts to use sibling
+repositories next to this one (such as `../../simva` and `../../simva-front`) instead of remote
+checkouts.
 
 ## Step 4 — Look inside a service
 

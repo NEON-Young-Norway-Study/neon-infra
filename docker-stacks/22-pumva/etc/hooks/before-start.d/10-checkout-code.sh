@@ -29,10 +29,18 @@ source "${SIMVA_BIN_HOME}/extension-helper.sh"
 
 if [[ ${RUNCHECKOUTCODE} = true ]] ; then
     SIMVA_PUMVA_GIT_REPO_URL=https://github.com/NEON-Young-Norway-Study/pumva.git
-    SIMVA_PUMVA_GIT_REF="$(resolve_git_ref pumva "${SIMVA_PUMVA_GIT_REF:-latest}")"
+    SIMVA_PUMVA_ALLOW_LATEST_FALLBACK=true
+    if [[ "${SIMVA_ENVIRONMENT}" == "development" && -n "${SIMVA_PUMVA_GIT_REF:-}" && "${SIMVA_PUMVA_GIT_REF}" != "latest" ]]; then
+        SIMVA_PUMVA_ALLOW_LATEST_FALLBACK=false
+    fi
+    SIMVA_PUMVA_GIT_REF="$(resolve_git_ref pumva "${SIMVA_PUMVA_GIT_REF:-latest}" "${SIMVA_PUMVA_GIT_REPO_URL}" "${SIMVA_PUMVA_ALLOW_LATEST_FALLBACK}")"
 
     SIMVA_PUMVA_FRONT_GIT_REPO_URL=https://github.com/NEON-Young-Norway-Study/pumva-front.git
-    SIMVA_PUMVA_FRONT_GIT_REF="$(resolve_git_ref pumva-front "${SIMVA_PUMVA_FRONT_GIT_REF:-latest}")"
+    SIMVA_PUMVA_FRONT_ALLOW_LATEST_FALLBACK=true
+    if [[ "${SIMVA_ENVIRONMENT}" == "development" && -n "${SIMVA_PUMVA_FRONT_GIT_REF:-}" && "${SIMVA_PUMVA_FRONT_GIT_REF}" != "latest" ]]; then
+        SIMVA_PUMVA_FRONT_ALLOW_LATEST_FALLBACK=false
+    fi
+    SIMVA_PUMVA_FRONT_GIT_REF="$(resolve_git_ref pumva-front "${SIMVA_PUMVA_FRONT_GIT_REF:-latest}" "${SIMVA_PUMVA_FRONT_GIT_REPO_URL}" "${SIMVA_PUMVA_FRONT_ALLOW_LATEST_FALLBACK}")"
 
     ###################################################################
     ############################# PUMVA ###############################
