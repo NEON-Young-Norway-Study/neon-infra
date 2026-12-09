@@ -2,12 +2,12 @@
 ###############
 # SIMVA DEBUG #
 ###############
-export SIMVA_DEBUG="true"
+export SIMVA_DEBUG="false"
 
 ###########################
 # SIMVA LOCAL DEVELOPMENT #
 ###########################
-export SIMVA_DEVELOPMENT_LOCAL="true"
+export SIMVA_DEVELOPMENT_LOCAL="false"
 
 ###########################
 # SIMVA Load Balancer IPs #
@@ -41,7 +41,7 @@ export SIMVA_DOCKHAND_HOST_SUBDOMAIN="dockhand"
 #######################
 # SIMVA Git reference #
 #######################
-#Git reference branch
+# Git refs used by remote checkouts when SIMVA_DEVELOPMENT_LOCAL is false.
 export CSP_REPORTER_GIT_REF="master"
 export SIMVA_API_GIT_REF="sqlite-lrs-yetanalytics-working"
 export SIMVA_FRONT_GIT_REF="sqlite-lrs-yetanalytics-working"

@@ -106,9 +106,19 @@ the "AUTHENTIFICATION USERNAME AND PASSWORD (TO MODIFY)" heading. Notable ones:
 | Variable | Meaning |
 | --- | --- |
 | `SIMVA_DEV_LOAD_BALANCER` | like `SIMVA_LOAD_BALANCER` but development-scoped |
-| `SIMVA_PUMVA_GIT_REF`, `SIMVA_PUMVA_FRONT_GIT_REF`, `CSP_REPORTER_GIT_REF` | git refs of `pumva`, `pumva-front` and the CSP reporter; the other stacks check out the tag of their `SIMVA_*_VERSION` |
+| `SIMVA_API_GIT_REF` | remote `simva` ref; defaults to `v$SIMVA_SIMVA_VERSION` |
+| `SIMVA_FRONT_GIT_REF` | remote `simva-front` ref; defaults to `v$SIMVA_SIMVA_FRONT_VERSION` |
+| `SIMVA_PUMVA_GIT_REF`, `SIMVA_PUMVA_FRONT_GIT_REF` | remote refs of `pumva` and `pumva-front`; default to `latest`, resolved to the newest `v<semver>` tag when available |
+| `SIMVA_TMON_GIT_REF` | remote `t-mon` ref; defaults to `v$SIMVA_TMON_VERSION` |
+| `CSP_REPORTER_GIT_REF` | git ref of the CSP reporter |
 | `SIMVA_XASUJS_GIT_REF` | git ref of `xasu-js` (`v2.3.0`); used by CI to check out the local library |
 | dev subdomains | `whoami`, `kafka-ui`, `zoonavigator`, `phpmyadmin`, `simva-mongo-ui`, `simva-sqlite-ui`, `shlink-admin`, `jupyter`, `logs`, `portainer`, `dockhand` |
+
+These application refs are used for remote checkout in development when
+`SIMVA_DEVELOPMENT_LOCAL="false"`. The SIMVA, SIMVA Front, PUMVA, PUMVA Front and T-MON hooks
+resolve refs against their NEON repository URLs. Explicit branch/tag selections must exist
+and are not silently replaced by release tags; the PUMVA `latest` default intentionally looks
+up the newest release tag.
 
 ## Values that are composite, not plain
 

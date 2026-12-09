@@ -56,10 +56,22 @@ check_and_rebuild() {
 
 if [[ ${RUNCHECKOUTCODE} = true ]] ; then
     SIMVA_API_GIT_REPO_URL=https://github.com/NEON-Young-Norway-Study/simva.git
-    SIMVA_API_REF="$(resolve_git_ref simva "v${SIMVA_SIMVA_VERSION}")"
+    SIMVA_API_REF="v${SIMVA_SIMVA_VERSION}"
+    SIMVA_API_ALLOW_LATEST_FALLBACK=true
+    if [[ "${SIMVA_ENVIRONMENT}" == "development" && -n "${SIMVA_API_GIT_REF:-}" ]]; then
+        SIMVA_API_REF="${SIMVA_API_GIT_REF}"
+        SIMVA_API_ALLOW_LATEST_FALLBACK=false
+    fi
+    SIMVA_API_REF="$(resolve_git_ref simva "${SIMVA_API_REF}" "${SIMVA_API_GIT_REPO_URL}" "${SIMVA_API_ALLOW_LATEST_FALLBACK}")"
 
     SIMVA_FRONT_GIT_REPO_URL=https://github.com/NEON-Young-Norway-Study/simva-front.git
-    SIMVA_FRONT_REF="$(resolve_git_ref simva-front "v${SIMVA_SIMVA_FRONT_VERSION}")"
+    SIMVA_FRONT_REF="v${SIMVA_SIMVA_FRONT_VERSION}"
+    SIMVA_FRONT_ALLOW_LATEST_FALLBACK=true
+    if [[ "${SIMVA_ENVIRONMENT}" == "development" && -n "${SIMVA_FRONT_GIT_REF:-}" ]]; then
+        SIMVA_FRONT_REF="${SIMVA_FRONT_GIT_REF}"
+        SIMVA_FRONT_ALLOW_LATEST_FALLBACK=false
+    fi
+    SIMVA_FRONT_REF="$(resolve_git_ref simva-front "${SIMVA_FRONT_REF}" "${SIMVA_FRONT_GIT_REPO_URL}" "${SIMVA_FRONT_ALLOW_LATEST_FALLBACK}")"
 
     SIMVA_TRACE_ALLOCATOR_GIT_REPO_URL=https://github.com/e-ucm/simva-trace-allocator.git
     SIMVA_TRACE_ALLOCATOR_REF="$(resolve_git_ref simva-trace-allocator "v${SIMVA_SIMVA_TRACE_ALLOCATOR_VERSION}")"

@@ -133,19 +133,24 @@ ensure_dir() {
     fi
 }
 
-# Clone a repository into a local folder used by a *_LOCAL_DEPLOYMENT mode.
-# An existing non-empty folder is left untouched, so local work is never overwritten.
+# Resolve a Git tag or branch, optionally against a non-e-ucm repository URL.
 # Arguments:
-#   $1 - TARGET_DIR: Folder the sources must be in
-#   $2 - REPO: Repository name under https://github.com/e-ucm/
-#   $3 - GIT_REF: Tag or branch to check out
-# print GIT_REF if it exists as a tag/branch in e-ucm/REPO, otherwise the latest v<semver> tag
+#   $1 - REPO: Repository name under https://github.com/e-ucm/ (default URL)
+#   $2 - GIT_REF: Tag or branch to check out
+#   $3 - optional GIT_REPO_URL: Repository URL to resolve against
+#   $4 - optional FALLBACK_TO_LATEST: Use the latest v<semver> tag if the ref is missing (default true)
+# Print GIT_REF when it exists; optionally fall back to the latest v<semver> tag.
 resolve_git_ref() {
     local REPO="$1" GIT_REF="$2"
-    local url="https://github.com/e-ucm/${REPO}.git"
+    local url="${3:-https://github.com/e-ucm/${REPO}.git}"
+    local fallback_to_latest="${4:-true}"
     if git ls-remote --exit-code --tags --heads "${url}" "${GIT_REF}" >/dev/null 2>&1; then
         echo "${GIT_REF}"
         return 0
+    fi
+    if [[ "${fallback_to_latest}" != "true" ]]; then
+        echo "ERROR: Ref ${GIT_REF} not found in ${url}." >&2
+        return 1
     fi
     local latest
     latest="$(git ls-remote --tags --refs "${url}" 'v[0-9]*' | sed 's#.*refs/tags/##' \
@@ -154,10 +159,12 @@ resolve_git_ref() {
         echo "${GIT_REF}"
         return 0
     fi
-    echo "Ref ${GIT_REF} not found in e-ucm/${REPO}, using latest release ${latest}." >&2
+    echo "Ref ${GIT_REF} not found in ${url}, using latest release ${latest}." >&2
     echo "${latest}"
 }
 
+# Clone a repository into a local folder used by a *_LOCAL_DEPLOYMENT mode.
+# An existing non-empty folder is left untouched, so local work is never overwritten.
 checkout_local_repo() {
     local TARGET_DIR="$1"
     local REPO="$2"
